@@ -1,0 +1,316 @@
+﻿@using System.Globalization
+@model SUNDAY.TOOLS.FileConverter.RazorTemplates.StatistiquesModel
+
+
+<html lang="fr">
+<head>
+    <title>Rapport de Statistiques</title>
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin: 0;
+            color: #222;
+        }
+
+        .section {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 0px auto 15px;
+            border: 1px solid #ddd;
+        }
+
+            .section h2 {
+                font-size: 1.2rem;
+                margin-top: 0px;
+                color: #333;
+            }
+
+        .logo {
+            height: 60px;
+        }
+
+        .card {
+            background: #f1f4f8;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #ccc;
+        }
+
+            .card h3 {
+                margin: 0;
+                font-size: 1.8rem;
+                color: #008BD4;
+            }
+
+            .card span {
+                font-size: 0.9rem;
+                color: #666;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        #details th, #details td {
+            border: 1px solid #ddd;
+        }
+
+        #graph {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+            #graph th, #graph td {
+                padding: 0px;
+            }
+
+        .graph-title p {
+            margin: 0 0 -10px 0;
+        }
+
+        .graph-title td {
+            padding: 0px;
+        }
+
+        th {
+            background: #008BD4;
+            color: white;
+        }
+
+        .legend {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .legend-item {
+            margin-bottom: 4px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <table style="width:100%; margin:auto">
+        <tr>
+            <td style="width:60px;">
+                <img src="@Model.Base64SundayLogo" class="logo" />
+            </td>
+            <td style="text-align:right;">
+                <h1>Rapport de statistiques</h1>
+            </td>
+        </tr>
+    </table>
+
+    <!-- SECTION 1 -->
+    <div class="section">
+        <h2>@Model.EventTitle</h2>
+        <p><i>@Model.EventDates</i></p>
+
+        <table style="width:100%;">
+            <tr>
+                <td style="width:33%; vertical-align:top;">
+                    <img src="@Model.Base64EventImage" style="width:100%; height:150px; border-radius:6px;" />
+                </td>
+                <td style="width:67%; vertical-align:top;">
+                    <table style="width:100%;">
+                        <tr>
+                            <td class="card"><h3>@Model.AllocatedPlaces</h3><span>Places allouées</span></td>
+                            <td class="card"><h3>@Model.SoldPlaces</h3><span>Ventes</span></td>
+                        </tr>
+                        <tr>
+                            <td class="card"><h3>@(Model.AllocatedPlaces - Model.SoldPlaces)</h3><span>Non vendues</span></td>
+                            <td class="card"><h3>@Math.Round(Model.SoldPlaces / Model.AllocatedPlaces * 100, 1)%</h3><span>Taux de remplissage</span></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section">
+        <h2>Détail des forfaits vendus</h2>
+        <table id="details">
+            <tr><th>Type</th><th>Prix (XAF)</th><th>Ventes</th><th>Revenus (XAF)</th></tr>
+            @foreach (var vente in Model.VentesForfaits)
+            {
+                <tr>
+                    <td>@vente.Name</td>
+                    <td>@vente.UnitPrice.ToString("N0", new System.Globalization.CultureInfo("fr-FR"))</td>
+                    <td>@vente.SoldPlaces</td>
+                    <td>@vente.TotalPrice.ToString("N0", new System.Globalization.CultureInfo("fr-FR"))</td>
+                </tr>
+            }
+            <tr>
+                <td colspan="2"><strong>Total</strong></td>
+                <td><strong>@Model.VentesForfaits.Sum(x => x.SoldPlaces)</strong></td>
+                <td><strong>@Model.VentesForfaits.Sum(x => x.TotalPrice).ToString("N0", new System.Globalization.CultureInfo("fr-FR"))</strong></td>
+            </tr>
+        </table>
+
+        <table id="graph">
+            <tr class="graph-title">
+                <td style="text-align:center;" colspan="2">
+                    <p>@Model.Chart1.Title</p>
+                </td>
+
+
+                <td style="text-align:center;" colspan="2">
+                    <p>@Model.Chart2.Title</p>
+                </td>
+            </tr>
+            <tr>
+                <td>
+
+                    <!-- PIE CHART 1 -->
+                    <svg width="230" height="230" viewBox="0 0 250 250">
+                        @{
+                            var culture = CultureInfo.InvariantCulture;
+                            double total = Model.Chart1.Slices.Sum(d => d.Value);
+                            double cx = 125, cy = 125, r = 100;
+                            double angleStart = 0;
+                        }
+                        @foreach (var slice in Model.Chart1.Slices.OrderByDescending(x => x.Value))
+                        {
+                            var angle = slice.Value / total * 360;
+                            var angleEnd = angleStart + angle;
+                            var largeArc = angle > 180 ? 1 : 0;
+
+                            var x1 = cx + r * Math.Cos(Math.PI * angleStart / 180);
+                            var y1 = cy + r * Math.Sin(Math.PI * angleStart / 180);
+                            var x2 = cx + r * Math.Cos(Math.PI * angleEnd / 180);
+                            var y2 = cy + r * Math.Sin(Math.PI * angleEnd / 180);
+
+                            var path = $"M {cx.ToString(culture)} {cy.ToString(culture)} " +
+                            $"L {x1.ToString(culture)} {y1.ToString(culture)} " +
+                            $"A {r.ToString(culture)} {r.ToString(culture)} 0 {largeArc} 1 {x2.ToString(culture)} {y2.ToString(culture)} Z";
+
+                            <path d="@path" fill="@slice.Color">
+                                <title>@($"{slice.Label}: {slice.Value}")</title>
+                            </path>
+                            
+                            
+                            // --- Libellé au milieu de l'arc ---
+                            var midAngle = (angleStart + angleEnd) / 2; // angle central de la part
+                            var labelRadius = r * 2.0 / 3.0; // 2/3 du rayon
+                            var labelX = cx + labelRadius * Math.Cos(Math.PI * midAngle / 180);
+                            var labelY = cy + labelRadius * Math.Sin(Math.PI * midAngle / 180);
+                            
+                            if (slice.Value > 10){
+                                @:<text x="@labelX.ToString(culture)" y="@labelY.ToString(culture)" font-size="16" text-anchor="middle" alignment-baseline="middle" fill="@slice.TextColor">@slice.Value%</text>
+                            }
+                            angleStart += angle;
+                        }
+                    </svg>
+                </td>
+                <td>
+                    <div class="legend">
+                        @foreach (var slice in Model.Chart1.Slices.OrderByDescending(x => x.Value))
+                        {
+                            <div class="legend-item">
+                                <div class="legend-color" style="background:@slice.Color;"></div>@slice.Label - @Math.Round(slice.Value / Model.Chart1.Total * 100, 1)%
+                            </div>
+                        }
+                    </div>
+                </td>
+                <td>
+
+                    <!-- PIE CHART 2 -->
+                    @{
+                        double total2 = Model.Chart2.Slices.Sum(d => d.Value);
+                        double cx2 = 125, cy2 = 125, r2 = 100;
+                        double angleStart2 = 0;
+                    }
+
+
+                    <svg width="230" height="230" viewBox="0 0 250 250">
+                        @foreach (var slice in Model.Chart2.Slices.OrderByDescending(x => x.Value))
+                        {
+                            var angle = slice.Value / total2 * 360;
+                            var angleEnd = angleStart2 + angle;
+                            var largeArc = angle > 180 ? 1 : 0;
+
+                            // Start and end point coordinates
+                            var x1 = cx2 + r2 * Math.Cos(Math.PI * angleStart2 / 180);
+                            var y1 = cy2 + r2 * Math.Sin(Math.PI * angleStart2 / 180);
+                            var x2 = cx2 + r2 * Math.Cos(Math.PI * angleEnd / 180);
+                            var y2 = cy2 + r2 * Math.Sin(Math.PI * angleEnd / 180);
+
+                            var path = $"M {cx2.ToString(culture)} {cy2.ToString(culture)} " +
+                            $"L {x1.ToString(culture)} {y1.ToString(culture)} " +
+                            $"A {r2.ToString(culture)} {r2.ToString(culture)} 0 {largeArc} 1 {x2.ToString(culture)} {y2.ToString(culture)} Z";
+
+                            <path d="@path" fill="@slice.Color">
+                                <title>@($"{slice.Label}: {slice.Value}")</title>
+                            </path>
+                            
+                            
+                            // --- Libellé au milieu de l'arc ---
+                            var midAngle = (angleStart2 + angleEnd) / 2; // angle central de la part
+                            var labelRadius = r2 * 2.0 / 3.0; // 2/3 du rayon
+                            var labelX = cx2 + labelRadius * Math.Cos(Math.PI * midAngle / 180);
+                            var labelY = cy2 + labelRadius * Math.Sin(Math.PI * midAngle / 180);
+
+                            if (slice.Value > 10){
+                                @:<text x="@labelX.ToString(culture)" y="@labelY.ToString(culture)" font-size="16" text-anchor="middle" alignment-baseline="middle" fill="@slice.TextColor">@slice.Value%</text>
+                            }
+                            angleStart2 += angle;
+                        }
+                    </svg>
+                </td>
+                <td>
+                    <div class="legend">
+                        @foreach (var slice in Model.Chart2.Slices.Where(x => x.Value > 0).OrderByDescending(x => x.Value))
+                        {
+                            <div class="legend-item">
+                                <div class="legend-color" style="background:@slice.Color;"></div>@slice.Label - @Math.Round(slice.Value / Model.Chart2.Total * 100, 1)%
+                            </div>
+                        }
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section">
+        <h2>Participation effective</h2>
+        <table style="width:100%;">
+            <tr>
+                <td class="card"><h3>@Model.ScannedPlaces</h3><span>Participants scannés</span></td>
+                <td class="card"><h3>@Math.Round(Model.ScannedPlaces / Model.SoldPlaces * 100, 1)%</h3><span>Taux de participation</span></td>
+                <td class="card"><h3>0</h3><span>File d'attente</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <p style="text-align:center;color:#111;font-size:0.8rem">
+        Document généré par SUNDAY EVENTS le @DateTime.Now.ToString("dd/MM/yyyy 'à' HH\\hmm", CultureInfo.GetCultureInfo("fr-FR"))
+    </p>
+
+</body>
+</html>

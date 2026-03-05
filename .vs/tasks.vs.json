@@ -1,0 +1,10 @@
+{
+  "version": "0.2.1",
+  "tasks": [
+    {
+      "taskLabel": "task-SUNDAY",
+      "appliesTo": "SUNDAY/SUNDAY.API/",
+      "type": "launch"
+    }
+  ]
+}

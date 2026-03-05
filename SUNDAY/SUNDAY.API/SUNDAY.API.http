@@ -1,0 +1,6 @@
+@SUNDAY.API_HostAddress = http://localhost:5047
+
+GET {{SUNDAY.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

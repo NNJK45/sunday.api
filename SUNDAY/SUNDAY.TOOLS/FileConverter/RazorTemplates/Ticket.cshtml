@@ -1,0 +1,258 @@
+﻿@using System.Globalization
+@model SUNDAY.TOOLS.FileConverter.RazorTemplates.TicketModel
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            font-weight: 400;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            zoom: 2;
+            transform-origin: top left;
+        }
+
+        .wrap {
+            width: 360px;
+            margin: 20px auto 0;
+        }
+
+        .ticket {
+            background-color: white;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        table.full {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .event-title {
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 16px;
+            color: #008AD3;
+            margin-top: 5px;
+        }
+
+        .event-subtitle {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #444;
+            margin-top: 2px;
+        }
+
+        .qr img {
+            width: @(Model.PaiementCash ? "120px" : "170px");
+            height: @(Model.PaiementCash ? "120px" : "170px");
+            display: block;
+            margin: 0 0 10px;
+        }
+
+        .info-center {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .info-name {
+            font-weight: bold;
+            color: #008AD3;
+        }
+
+        .place-number {
+            color: #000;
+            font-size: 10px;
+            padding-right: 10px;
+        }
+
+
+        .dates-row {
+            border-top: 1px solid #ccc;
+            margin-bottom: 10px;
+            padding-top: 15px;
+            font-size: 12px;
+        }
+
+            .dates-row td, .location-row td {
+                padding-top: 15px;
+            }
+
+                .dates-row td.arrow-cell {
+                    padding-top: 10px;
+                }
+
+        .dates-left, .dates-right {
+            vertical-align: top;
+        }
+
+        .date {
+            color: #008AD3;
+            font-weight: 600;
+        }
+
+        .dates-row div {
+            margin: 3px;
+        }
+
+        .arrow-cell {
+            width: 40px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+            .arrow-cell img {
+                width: 30px;
+                height: 50px;
+            }
+
+        .location-row {
+            border-top: 1px solid #ccc;
+            padding-top: 5px;
+            font-size: @(Model.PaiementCash ? "10px" : "12px");
+           
+        }
+
+
+        .loc-icon {
+            width: 18px;
+            vertical-align: middle;
+        }
+
+        .loc-text {
+            padding-left: 8px;
+            vertical-align: middle;
+        }
+
+        .payment-cash {
+            text-align: center;
+            font-size: 8px;
+            color: gray;
+            margin: @(Model.PaiementCash ? "10px 0px" : "5px");
+        }
+
+        .paiement-cash-text {
+            font-size: 10px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+            .footer img {
+                width: 80px;
+                height: auto;
+            }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="ticket">
+
+            <table class="full">
+                <tr>
+                    <td>
+                        <table class="full">
+                            <tr valign="middle">
+                                <td width="60" valign="middle">
+                                    <img src="@Model.Base64EventImage" alt="event" style="width:50px;height:50px;border:1px solid #eee;display:block;" />
+                                </td>
+                                <td valign="top">
+                                    <div class="event-title">@Model.EventTitle</div>
+                                    <div class="event-subtitle">@Model.Organisateur</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <div class="payment-cash">
+                @if (Model.PaiementCash)
+                {
+                    <span>Paiement cash -généré le @DateTime.Now.ToString("dd/MM/yyyy 'à' HH\\hmm", CultureInfo.GetCultureInfo("fr-FR"))</span>
+                    <table>
+
+                        <tr>
+                            <td class="paiement-cash-text">
+                                Présentez ce QR code ou votre code de réservation à l’entrée.<br />
+                                Si vous ne pouvez pas l’afficher, communiquez votre code et votre nom au point de scan.
+                            </td>
+                        </tr>
+                    </table>
+                }
+                else
+                {
+                    <span>&nbsp;</span>
+                }
+            </div>
+            <table class="full qr">
+                <tr>
+                    <td align="center">
+                        <img src="@Model.Base64QrCode" alt="QR" />
+                    </td>
+                </tr>
+                @if (Model.PaiementCash)
+                {
+                }
+            </table>
+
+            <div class="info-center">
+                <div class="info-name">@Model.ParticipantName</div>
+                <div class="place-number">Code : @Model.Code</div>
+                <div class="place-number">Place : @Model.NumeroPlace </div>
+                <div class="place-number">Forfait : @Model.TicketType </div>
+            </div>
+
+            <table class="full dates-row">
+                <tr>
+                    <td class="dates-left" style="width:45%;" valign="middle">
+                        <div class="date">
+                            @Model.StartDate.ToString("ddd dd MMMM yyyy", CultureInfo.GetCultureInfo("fr-FR"))
+                        </div>
+                        <div>
+                            @Model.StartDate.ToString("HH\\hmm")
+                        </div>
+                    </td>
+
+                    <td class="arrow-cell">
+                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAyCAMAAAB8gJvdAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAACHUExURf////39/ff39/X19fb29vv7+/7+/szMzNbW1tra2tjY2NfX19nZ2dvb29PT097e3t3d3fDw8Ozs7OHh4fz8/Pj4+Obm5ufn5+Tk5O7u7vHx8fLy8tzc3PT09PPz8+np6eLi4urq6vr6+vn5+eDg4OPj4+/v79/f3+Xl5evr6+3t7dXV1dTU1Edz8iUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAAYdEVYdFNvZnR3YXJlAFBhaW50Lk5FVCA1LjEuOWxu2j4AAAC2ZVhJZklJKgAIAAAABQAaAQUAAQAAAEoAAAAbAQUAAQAAAFIAAAAoAQMAAQAAAAMAAAAxAQIAEAAAAFoAAABphwQAAQAAAGoAAAAAAAAAnZMAAOgDAACdkwAA6AMAAFBhaW50Lk5FVCA1LjEuOQADAACQBwAEAAAAMDIzMAGgAwABAAAAAQAAAAWgBAABAAAAlAAAAAAAAAACAAEAAgAEAAAAUjk4AAIABwAEAAAAMDEwMAAAAAAJFj+K2cP21wAAAclJREFUOE+tVGtzozAMXBHYi8E5LuHRPCBpSNr09f9/X8ePULAz/XQaZli8lmxJK4D/YZIsUmcZSDKg0z9LlReFXv3NgZAEUCYe/FtDAg7EpkJNoRgQxQaoGwiERNFAQp5oW3/m0xZ1TKfaH9nkdUBavtx5WG2iuwuxX3l86CKaQqjeL3fHgIVJ5vRsaeJcgUF2JAY1mGVIpi4ha57rya4SL0+Q2Qa7muZ2lUgKkLPSmqgo9/ZQwXUXV5Z4vfnLrcu4qQDy1IMifeTevnn3dhuVBsAl990YiizyBlG9e/fq/EgVR1d4oo8Lb26z6i0SrA4RC+L96qNvXJJTmqNoxiRmPGo9OCS6CUgf0oGPa3xzoLtfqNs/oI/KH9jfwcSIm1MhcXPlmduQZw5k+TBvidXDaWsPFJxfAmcrMt3Y6RVRC8zUYp13nRkyEmtl5m1Km1jd2r4F5WsgRfPRd8aBYKrEbJqaWPm6rLYWTL1FkI1ZqcsP4czMUOUQNq6nwQYvBLA7RDRxuM/vWPeJEbcPkwxg6h79PDDo2tSLHPI6kjDRnn3I8Rc0tWG5vyyaJGl6nT7QQfO51EVRaPX1HA9XaPEG0ynTrJj5xb4BkW0V2EZ3zFAAAAAASUVORK5CYII=" />
+                    </td>
+
+                    <td class="dates-right" style="width:45%;text-align:right;">
+                        <div class="date">
+                            @Model.EndDate.ToString("ddd dd MMMM yyyy", CultureInfo.GetCultureInfo("fr-FR"))
+                        </div>
+                        <div>
+                            @Model.EndDate.ToString("HH\\hmm")
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="full location-row">
+                <tr>
+                    <td style="width:24px; vertical-align:middle;">
+
+                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAVCAMAAABxCz6aAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAEFUExURf////7+/vz8/P39/eLi4r29vbe3t8nJyeXl5fr6+vj4+IyMjB4eHhISEhMTExYWFiUlJYmJiff39/Hx8V9fXwICAgoKCgcHBwAAAAsLC1xcXPb29nd3dw8PDwYGBhcXFzU1NQ0NDQ4ODoKCgtLS0hgYGAgICDY2NsHBwe7u7rCwsC0tLQUFBQwMDN7e3pycnAQEBBUVFcfHx7S0tAkJCaamppSUlC4uLvDw8PT09DAwMIqKip2dnREREb+/v6ysrBAQEJeXl8jIyDQ0NKmpqc/Pz6WlpScnJ8PDw2ZmZgMDA1VVVSoqKhwcHNvb2/v7+5mZmX9/f3h4eGhoaGBgYGFhYenp6e2ddqEAAAAJcEhZcwAADsIAAA7CARUoSoAAAAAYdEVYdFNvZnR3YXJlAFBhaW50Lk5FVCA1LjEuOWxu2j4AAAC2ZVhJZklJKgAIAAAABQAaAQUAAQAAAEoAAAAbAQUAAQAAAFIAAAAoAQMAAQAAAAMAAAAxAQIAEAAAAFoAAABphwQAAQAAAGoAAAAAAAAAnZMAAOgDAACdkwAA6AMAAFBhaW50Lk5FVCA1LjEuOQADAACQBwAEAAAAMDIzMAGgAwABAAAAAQAAAAWgBAABAAAAlAAAAAAAAAACAAEAAgAEAAAAUjk4AAIABwAEAAAAMDEwMAAAAAAJFj+K2cP21wAAAQxJREFUKFN9kFdTw0AMhFcSNQ0I2L6D2BADodnBgCkBQkzvOLT8/5/CnMtMntCT5pvbvdUC/wwRi4hZxghnCwuZySkDE5NT0zPAbIkgqFRr9cbc/EITUlDC4pJlO0rbankFTMYagpZyvdW1tuer9QIKNjbtztb2zu5eENa6yB4y9iP74BCMo0bsHkOMKePE8k7PuMm988C/MFEMvIzC/hWAQaLb1zkU3NRD7/bu/uEx0MlT7gnCs3KdThLHyctrJfeEoPvWSbSt+/H7B9I8JwTDQLu+9lUVaVZLVoh8Or6rnS9iKeQwglbkW99ETOXxoBTyo357Jk7ZEhEJRsNRHrEcMRRGOw5BzMJU/PwH9UcYbRkAiTgAAAAASUVORK5CYII=" />
+                    </td>
+                    <td class="loc-text">
+                        @Model.Location<br />@Model.Place
+                    </td>
+                </tr>
+            </table>
+
+            <div class="footer">
+
+                <img src="@Model.Base64SundayLogo" />
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>
